@@ -118,7 +118,7 @@
             <div class="hero-card">
               <div id="heroEyebrow" class="hero-eyebrow">BIENVENUE</div>
               <div class="hero-title">MA <span style="color:#E0B45A;">TV</span></div>
-              <div id="heroSub" class="hero-sub">Radios égyptiennes (72FM + essais & à brancher), Radio Orient, Radio Soleil, Coran & imams, chaînes Égypte / France / Mecque & Médine.</div>
+              <div id="heroSub" class="hero-sub">Radios Égypte + Radio Orient & Radio Soleil, Coran & imams, chaînes TV Égypte & France.</div>
               <div style="margin-top:12px;">
                 <button id="gpsBtn" class="btn">📡 GPS Auto</button>
                 <button id="refreshWeatherBtn" class="btn">↻ Actualiser</button>
@@ -149,17 +149,16 @@
 
       <!-- RADIOS -->
       <div id="radios" class="section">
-        <h2 id="radiosTitle" class="section-title">Radios (Égypte • 72FM • Orient • Soleil)</h2>
+        <h2 id="radiosTitle" class="section-title">Radios (Égypte • Radio Orient • Radio Soleil)</h2>
         <div id="radiosGrid" class="grid"></div>
       </div>
 
       <!-- CHAÎNES TV M3U -->
       <div id="m3u" class="section">
-        <h2 id="m3uTitle" class="section-title">Chaînes TV (Égypte • France • Mecque & Médine)</h2>
+        <h2 id="m3uTitle" class="section-title">Chaînes TV (Égypte • France)</h2>
         <div class="sub-nav" id="m3uTabs">
           <button class="sub-tab active" data-cat="eg">🇪🇬 Égypte</button>
           <button class="sub-tab" data-cat="fr">🇫🇷 France</button>
-          <button class="sub-tab" data-cat="haramain">🕋 Mecque & Médine</button>
           <button class="btn" id="filterHlsBtn" data-mode="all">Filtre : Tous</button>
         </div>
         <div id="m3uStatus" class="m3u-status">...</div>
@@ -195,8 +194,6 @@
               <option value="paris" selected="selected">Paris (48.8566, 2.3522)</option>
               <option value="cairo">Le Caire (30.0444, 31.2357)</option>
               <option value="alex">Alexandrie (31.2001, 29.9187)</option>
-              <option value="makkah">La Mecque (21.3891, 39.8579)</option>
-              <option value="madinah">Médine (24.5247, 39.5692)</option>
             </select>
           </div>
           <div class="card settings-card">
@@ -204,7 +201,6 @@
             <select id="methodSelect">
               <option value="5">Égypte (Egyptian General Authority)</option>
               <option value="12" selected="selected">UOIF / Paris (12)</option>
-              <option value="4">Umm Al-Qura (Makkah)</option>
               <option value="3">MWL</option>
             </select>
             <input id="prayerOffset" type="number" value="0" min="-60" max="60" placeholder="Décalage en minutes (ex: 2 ou -2)" />
@@ -257,29 +253,27 @@
       fr: {
         navHome: "Accueil", navQuran: "Coran", navRadios: "Radios", navM3u: "Chaînes", navSettings: "Réglages",
         heroEyebrow: "BIENVENUE",
-        heroSub: "Radios égyptiennes (72FM + essais & à brancher), Radio Orient, Radio Soleil, Coran & imams, chaînes Égypte / France / Mecque & Médine.",
+        heroSub: "Radios Égypte + Radio Orient & Radio Soleil, Coran & imams, chaînes TV Égypte & France.",
         prayerEyebrow: "PROCHAINE PRIÈRE", quickTitle: "Accès rapide", quranTitle: "Coran dédié & Imams",
-        radiosTitle: "Radios (Égypte • 72FM • Orient • Soleil)", m3uTitle: "Chaînes TV (Égypte • France • Mecque & Médine)",
+        radiosTitle: "Radios (Égypte • Radio Orient • Radio Soleil)", m3uTitle: "Chaînes TV (Égypte • France)",
         settingsTitle: "Réglages", langLabel: "Langue", themeLabel: "Thème visuel", stopLabel: "Arrêter", closeLabel: "✕ Fermer",
         noRadio: "Aucune radio en cours", ready: "Prêt", dir: "ltr"
       },
       ar: {
         navHome: "الرئيسية", navQuran: "القرآن", navRadios: "الإذاعات", navM3u: "القنوات", navSettings: "الإعدادات",
         heroEyebrow: "مرحبا",
-        heroSub: "إذاعات مصر (72FM + تجريبية والتي تحتاج لرابط)، راديو أورينت، راديو سوليل، القرآن والقراء، وقنوات مصر وفرنسا ومكة والمدينة.",
+        heroSub: "إذاعات مصر + راديو أورينت وراديو سوليل، القرآن والقراء، وقنوات مصر وفرنسا.",
         prayerEyebrow: "الصلاة القادمة", quickTitle: "وصول سريع", quranTitle: "القرآن الكريم والقراء",
-        radiosTitle: "الإذاعات (مصر • 72FM • أورينت • سوليل)", m3uTitle: "القنوات (مصر • فرنسا • مكة والمدينة)",
+        radiosTitle: "الإذاعات (مصر • راديو أورينت • راديو سوليل)", m3uTitle: "القنوات (مصر • فرنسا)",
         settingsTitle: "الإعدادات", langLabel: "اللغة", themeLabel: "المظهر", stopLabel: "إيقاف", closeLabel: "✕ إغلاق",
         noRadio: "لا توجد إذاعة قيد التشغيل", ready: "جاهز", dir: "rtl"
       }
     };
 
     var cityPresets = {
-      paris:   { name: "Paris",      lat: 48.8566, lon: 2.3522 },
-      cairo:   { name: "Le Caire",   lat: 30.0444, lon: 31.2357 },
-      alex:    { name: "Alexandrie", lat: 31.2001, lon: 29.9187 },
-      makkah:  { name: "La Mecque",  lat: 21.3891, lon: 39.8579 },
-      madinah: { name: "Médine",     lat: 24.5247, lon: 39.5692 }
+      paris: { name: "Paris",      lat: 48.8566, lon: 2.3522 },
+      cairo: { name: "Le Caire",   lat: 30.0444, lon: 31.2357 },
+      alex:  { name: "Alexandrie", lat: 31.2001, lon: 29.9187 }
     };
 
     var currentLang = "fr";
@@ -295,9 +289,9 @@
     ];
 
     var radiosList = [
-      { icon: "🕌", title: "إذاعة القرآن الكريم - القاهرة", sub: "Égypte • Direct", url: "https://stream.radiojar.com/8s5u5tpdtwzuv" },
       { icon: "📻", title: "Radio Orient", sub: "France • Direct", url: "https://stream.rcs.revma.com/7hnrkawf4p8uv.mp3" },
       { icon: "☀️", title: "Radio Soleil", sub: "France • Direct", url: "https://radiosoleil.ice.infomaniak.ch/radiosoleil-128.mp3" },
+      { icon: "🕌", title: "إذاعة القرآن الكريم - القاهرة", sub: "Égypte • Direct", url: "https://stream.radiojar.com/8s5u5tpdtwzuv" },
       { icon: "🇪🇬", title: "إذاعة الشرق الأوسط", sub: "Égypte • À brancher", url: "" },
       { icon: "🇪🇬", title: "إذاعة الشباب والرياضة", sub: "Égypte • À brancher", url: "" },
       { icon: "🇪🇬", title: "صوت العرب", sub: "Égypte • À brancher", url: "" },
@@ -314,8 +308,6 @@
       { icon: "🇪🇬", title: "نغم FM", sub: "Égypte • À brancher", url: "" },
       { icon: "🇪🇬", title: "راديو هيتس", sub: "Égypte • À brancher", url: "" },
       { icon: "🇪🇬", title: "إنرجي مصر", sub: "Égypte • À brancher", url: "" },
-
-      /* Entrées issues de ta playlist 72FM / Radio Browser (dédupliquées) */
       { icon: "🇪🇬", title: "Radio 9090 90.9", sub: "72FM • HTTPS", url: "https://9090streaming.mobtada.com/9090FMEGYPT" },
       { icon: "🇪🇬", title: "Radio Masrawy - مصراوي", sub: "72FM • MP3", url: "https://9090streaming.mobtada.com/9090FMEGYPT?type=.mp3%2F%3Bstream.mp3" },
       { icon: "🇪🇬", title: "Amr Diab Radio", sub: "72FM • Zeno", url: "https://stream-40.zeno.fm/xa4yhh4k838uv?zs=gojgaFRaRrK1wgGIwdv6xA" },
@@ -346,9 +338,6 @@
       { icon: "🇪🇬", title: "Gowaya Radio | راديو جوّايا", sub: "72FM • MP3", url: "https://radio.gowayaband.com/live.mp3" },
       { icon: "🇪🇬", title: "Hawaha Betary", sub: "72FM • MP3", url: "https://s44.myradiostream.com/9204/listen.mp3" },
       { icon: "🇪🇬", title: "Antenna Web Il Cairo", sub: "72FM • Redirect", url: "https://tinyurl.com/AntennaWebIlCairo" },
-      { icon: "🇪🇬", title: "Radio Al Jazeera English", sub: "72FM • HLS", url: "https://live-hls-audio-web-aje.getaj.net/VOICE-AJE/index.m3u8" },
-
-      /* Flux HTTP / ports (peuvent échouer en HTTPS / mixed-content) */
       { icon: "⚠️", title: "Tes3enat FM (HTTP)", sub: "72FM • HTTP port", url: "http://178.33.135.244:20095/;?DIST=TuneIn&TGT=TuneIn&maxServers=2" },
       { icon: "⚠️", title: "El Gouna Radio (HTTP)", sub: "72FM • :8000", url: "http://82.201.132.237:8000/;stream.mp3" },
       { icon: "⚠️", title: "Corleone Radio (HTTP)", sub: "72FM • :8000", url: "http://198.244.189.86:8000/listen/corleone" },
@@ -368,29 +357,12 @@
       { icon: "🎙️", title: "Abdulrasheed Soufi", sub: "72FM • MP3", url: "https://qurango.net/radio/abdulrasheed_soufi_assosi.mp3" },
       { icon: "🎙️", title: "Saad Al Ghamdi", sub: "Coran complet", url: "https://backup.qurango.net/radio/s_gmd" },
       { icon: "🎙️", title: "Nasser Al Qatami", sub: "Coran complet", url: "https://backup.qurango.net/radio/nasser_alqatami" },
-      { icon: "🎙️", title: "Abu Bakr Al Shatri", sub: "Coran complet", url: "https://backup.qurango.net/radio/shatri" },
-      { icon: "🎙️", title: "OmniRadio - Abdulbasit", sub: "72FM • Omni", url: "https://radio.xecod.com/station/abdulbasit" },
-      { icon: "🎙️", title: "OmniRadio - Al-Minshawi", sub: "72FM • Omni", url: "https://radio.xecod.com/station/alminshawi" },
-      { icon: "🎙️", title: "OmniRadio - Al-Afasy", sub: "72FM • Omni", url: "https://radio.xecod.com/station/alafasi" },
-      { icon: "🎙️", title: "OmniRadio - Abu Bakr Al-Shatri", sub: "72FM • Omni", url: "https://radio.xecod.com/station/abubakr-shatri" },
-      { icon: "🎙️", title: "OmniRadio - Salah Bukhatir", sub: "72FM • Omni", url: "https://radio.xecod.com/station/salah-bukhatir" },
-      { icon: "🎙️", title: "OmniRadio - Adel Rayan", sub: "72FM • Omni", url: "https://radio.xecod.com/station/AdelRayan" },
-      { icon: "🎙️", title: "OmniRadio - Ruqyah Shariah", sub: "72FM • Omni", url: "https://radio.xecod.com/station/roqya" },
-      { icon: "🎙️", title: "OmniRadio - Al-Banna", sub: "72FM • Omni", url: "https://radio.xecod.com/station/albanna" },
-      { icon: "🎙️", title: "OmniRadio - Quran Cairo", sub: "72FM • Omni", url: "https://radio.xecod.com/station/quran-cairo" },
-      { icon: "🎙️", title: "OmniRadio - Al-Hussary", sub: "72FM • Omni", url: "https://radio.xecod.com/station/alhussary" },
-      { icon: "🎙️", title: "OmniRadio - Ammar Al-Mulla", sub: "72FM • Omni", url: "https://radio.xecod.com/station/ammar-almulla" },
-      { icon: "🎙️", title: "OmniRadio - Ahmad Tamim", sub: "72FM • Omni", url: "https://radio.xecod.com/station/ahmad-tamim" },
-      { icon: "🎙️", title: "OmniRadio - Bandar Balila", sub: "72FM • Omni", url: "https://radio.xecod.com/station/bandar-balila" },
-      { icon: "🎙️", title: "OmniRadio - Khalid Abu Shadi", sub: "72FM • Omni", url: "https://radio.xecod.com/station/khaledabushady" },
-      { icon: "🎙️", title: "OmniRadio - Majid Farouk", sub: "72FM • Omni", url: "https://radio.xecod.com/station/majid-farouk" },
-      { icon: "🎙️", title: "OmniRadio - Islamic Library", sub: "72FM • Omni", url: "https://radio.xecod.com/station/local-library" }
+      { icon: "🎙️", title: "Abu Bakr Al Shatri", sub: "Coran complet", url: "https://backup.qurango.net/radio/shatri" }
     ];
 
     var m3uUrls = {
       eg: "https://iptv-org.github.io/iptv/countries/eg.m3u",
-      fr: "https://iptv-org.github.io/iptv/countries/fr.m3u",
-      haramain: "https://iptv-org.github.io/iptv/countries/sa.m3u"
+      fr: "https://iptv-org.github.io/iptv/countries/fr.m3u"
     };
 
     var audio = document.getElementById("audioPlayer");
@@ -622,13 +594,6 @@
       xhr.send();
     }
 
-    function isHaramainChannel(line) {
-      var s = line.toLowerCase();
-      return s.indexOf("quran") !== -1 || s.indexOf("makkah") !== -1 || s.indexOf("mecca") !== -1 ||
-             s.indexOf("madinah") !== -1 || s.indexOf("sunnah") !== -1 ||
-             line.indexOf("القرآن") !== -1 || line.indexOf("السنة") !== -1 || line.indexOf("مكة") !== -1;
-    }
-
     function renderM3uList(cat) {
       var list = rawM3uCache[cat] || [];
       var filtered = [];
@@ -656,15 +621,13 @@
             var comma = line.lastIndexOf(",");
             name = comma >= 0 ? line.slice(comma + 1) : "TV";
           } else if (line && line.indexOf("#") !== 0) {
-            if (cat !== "haramain" || isHaramainChannel(name + " " + line)) {
-              var isHls = line.indexOf(".m3u8") !== -1;
-              list.push({
-                icon: cat === "haramain" ? "🕋" : "📺",
-                title: name || "TV",
-                sub: cat.toUpperCase() + (isHls ? " • HLS" : " • Flux"),
-                url: line
-              });
-            }
+            var isHls = line.indexOf(".m3u8") !== -1;
+            list.push({
+              icon: "📺",
+              title: name || "TV",
+              sub: cat.toUpperCase() + (isHls ? " • HLS" : " • Flux"),
+              url: line
+            });
             name = "";
           }
         }
