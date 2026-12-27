@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MA TV — LG Edition</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@0.14.17/dist/hls.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+    body { background-color: #051A14; color: #F8FAFC; min-height: 100vh; overflow-x: hidden; }
+    .app-table { display: table; width: 100%; min-height: 100vh; padding: 16px 20px 105px 16px; }
+    .sidebar { display: table-cell; width: 110px; vertical-align: top; padding-right: 18px; }
+    .sidebar-box { background-color: #0A221B; border: 1px solid #3B4E3B; border-radius: 22px; padding: 14px 8px; text-align: center; }
+    .logo { width: 56px; height: 56px; line-height: 56px; border-radius: 16px; background-color: #E0B45A; color: #051A14; font-size: 22px; font-weight: bold; margin: 0 auto 14px auto; }
+    .nav-btn { display: block; width: 100%; padding: 12px 4px; margin-bottom: 8px; border-radius: 14px; border: 2px solid transparent; background-color: transparent; color: #A7C4BA; font-size: 12px; font-weight: bold; cursor: pointer; text-align: center; }
+    .nav-btn.active { background-color: #164034; color: #E0B45A; border-color: #E0B45A; }
+    .nav-btn:focus, .nav-btn:hover { border-color: #E0B45A; color: #FFFFFF; background-color: #103228; }
+    .ni { display: block; font-size: 20px; margin-bottom: 4px; }
+
+    .main { display: table-cell; vertical-align: top; }
+    .topbar { width: 100%; overflow: hidden; margin-bottom: 18px; }
+    .status-pill { float: left; background-color: #0A221B; border: 1px solid #3B4E3B; border-radius: 30px; padding: 10px 18px; font-size: 14px; font-weight: bold; color: #F8FAFC; }
+    .dot-live { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background-color: #10B981; margin-right: 8px; }
+    .clock-widget { float: right; background-color: #0A221B; border: 1px solid #3B4E3B; border-radius: 18px; padding: 8px 18px; text-align: right; }
+    .clock-time { font-size: 28px; font-weight: bold; color: #FFFFFF; }
+    .clock-date { font-size: 12px; color: #A7C4BA; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .hero-table { display: table; width: 100%; margin-bottom: 20px; border-spacing: 0; }
+    .hero-cell-left { display: table-cell; width: 58%; vertical-align: top; padding-right: 16px; }
+    .hero-cell-right { display: table-cell; width: 42%; vertical-align: top; }
+    .hero-card, .prayer-card { background-color: #0A221B; border: 1px solid #3B4E3B; border-radius: 22px; padding: 22px; min-height: 170px; }
+    .hero-eyebrow { font-size: 12px; font-weight: bold; letter-spacing: 1px; color: #E0B45A; margin-bottom: 6px; }
+    .hero-title { font-size: 38px; font-weight: bold; margin-bottom: 8px; color: #FFFFFF; }
+    .hero-sub { font-size: 14px; color: #A7C4BA; line-height: 1.4; }
+    .prayer-name { font-size: 18px; font-weight: bold; color: #E0B45A; margin-bottom: 4px; }
+    .prayer-time { font-size: 36px; font-weight: bold; color: #FFFFFF; margin-bottom: 4px; }
+    .prayer-left { font-size: 13px; color: #A7C4BA; margin-bottom: 10px; }
+    .prayer-mini { border-top: 1px solid #24473B; padding-top: 8px; font-size: 12px; color: #A7C4BA; line-height: 1.5; }
+    .prayer-mini span { margin-right: 8px; display: inline-block; }
+
+    .section-title { font-size: 20px; font-weight: bold; margin: 14px 0 10px 0; color: #FFFFFF; }
+    .sub-nav { margin-bottom: 14px; }
+    button.sub-tab, button.btn { cursor: pointer; border: 2px solid #3B4E3B; background-color: #0A221B; color: #F8FAFC; font-weight: bold; padding: 9px 15px; border-radius: 24px; font-size: 13px; margin: 0 8px 8px 0; }
+    button.sub-tab.active { background-color: #E0B45A; color: #051A14; border-color: #E0B45A; }
+    button.sub-tab:focus, button.sub-tab:hover, button.btn:focus, button.btn:hover { border-color: #E0B45A; background-color: #164034; }
+
+    .grid { width: 100%; overflow: hidden; }
+    .card { float: left; width: 23.5%; margin: 0 1.5% 14px 0; min-height: 108px; background-color: #0E2E25; border: 2px solid #2A5243; border-radius: 18px; padding: 15px 13px; color: #F8FAFC; text-align: left; cursor: pointer; vertical-align: top; }
+    .card:focus, .card:hover { border-color: #E0B45A; background-color: #164537; }
+    .card.playing { border-color: #E0B45A; background-color: #194E3E; }
+    .card.failed { border-color: #EF4444; background-color: #311418; opacity: 0.88; }
+    .card .icon { font-size: 22px; margin-bottom: 6px; }
+    .card .title { font-size: 14px; font-weight: bold; margin-bottom: 4px; color: #FFFFFF; word-break: break-word; }
+    .card .sub { font-size: 12px; color: #A7C4BA; }
+
+    .settings-row { overflow: hidden; width: 100%; margin-bottom: 12px; }
+    .settings-card { float: left; width: 47%; margin-right: 3%; cursor: default; }
+    select, input[type="number"], input[type="text"] { padding: 9px 11px; border-radius: 10px; border: 2px solid #3B4E3B; background-color: #051A14; color: #FFFFFF; font-size: 13px; margin-top: 8px; width: 100%; }
+
+    .m3u-status { font-size: 13px; color: #A7C4BA; margin-bottom: 12px; font-weight: bold; }
+
+    .bottom-bar { position: fixed; left: 16px; right: 16px; bottom: 12px; background-color: #071A14; border: 2px solid #E0B45A; border-radius: 18px; padding: 10px 16px; z-index: 30; overflow: hidden; }
+    .player-info { float: left; width: 45%; }
+    .now-playing { font-size: 14px; font-weight: bold; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .player-status { font-size: 12px; color: #A7C4BA; margin-top: 2px; }
+    .player-controls { float: left; width: 25%; text-align: center; }
+    .audio-wrap { float: right; width: 28%; text-align: right; }
+
+    #videoModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: #000000; z-index: 9999; padding: 20px; text-align: center; }
+    .video-header { overflow: hidden; margin-bottom: 12px; color: #FFFFFF; }
+    #videoTitle { float: left; font-size: 18px; font-weight: bold; padding-top: 6px; max-width: 75%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #closeVideoBtn { float: right; background-color: #EF4444; color: #FFFFFF; border: none; }
+    #videoPlayer { width: 95%; max-width: 1100px; height: 70%; background-color: #050505; border: 1px solid #333333; }
+    #videoDiag { margin-top: 10px; font-size: 13px; color: #FBBF24; min-height: 20px; }
+
+    body.theme-dark { background-color: #07090F; }
+    body.theme-dark .sidebar-box, body.theme-dark .hero-card, body.theme-dark .prayer-card, body.theme-dark .status-pill, body.theme-dark .clock-widget, body.theme-dark .bottom-bar { background-color: #111827; border-color: #38BDF8; }
+    body.theme-dark .card { background-color: #1F2937; border-color: #374151; }
+    body.theme-dark .nav-btn.active, body.theme-dark button.sub-tab.active { background-color: #38BDF8; color: #05070B; }
+
+    body.theme-light { background-color: #F4F6F8; color: #0F172A; }
+    body.theme-light .sidebar-box, body.theme-light .hero-card, body.theme-light .prayer-card, body.theme-light .status-pill, body.theme-light .clock-widget, body.theme-light .bottom-bar { background-color: #FFFFFF; border-color: #0F766E; color: #0F172A; }
+    body.theme-light .card { background-color: #FFFFFF; border-color: #CBD5E1; color: #0F172A; }
+    body.theme-light .card .title, body.theme-light .hero-title, body.theme-light .prayer-time, body.theme-light .clock-time, body.theme-light .section-title, body.theme-light .now-playing { color: #0F172A; }
+    body.theme-light .nav-btn.active, body.theme-light button.sub-tab.active { background-color: #0F766E; color: #FFFFFF; }
+  </style>
+</head>
+<body class="theme-emerald">
+
+  <div class="app-table">
+    <div class="sidebar">
+      <div class="sidebar-box">
+        <div class="logo">MA</div>
+        <button class="nav-btn active" data-tab="home"><span class="ni">🏠</span><span id="navHome">Accueil</span></button>
+        <button class="nav-btn" data-tab="quran"><span class="ni">🕌</span><span id="navQuran">Coran</span></button>
+        <button class="nav-btn" data-tab="radios"><span class="ni">📻</span><span id="navRadios">Radios</span></button>
+        <button class="nav-btn" data-tab="m3u"><span class="ni">📺</span><span id="navM3u">Chaînes</span></button>
+        <button class="nav-btn" data-tab="settings"><span class="ni">⚙️</span><span id="navSettings">Réglages</span></button>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="topbar">
+        <div class="status-pill"><span class="dot-live"></span><span id="cityLabel">Paris • --°C</span></div>
+        <div class="clock-widget">
+          <div id="clock" class="clock-time">--:--</div>
+          <div id="todayDate" class="clock-date">...</div>
+        </div>
+      </div>
+
+      <!-- ACCUEIL -->
+      <div id="home" class="section active">
+        <div class="hero-table">
+          <div class="hero-cell-left">
+            <div class="hero-card">
+              <div id="heroEyebrow" class="hero-eyebrow">BIENVENUE</div>
+              <div class="hero-title">MA <span style="color:#E0B45A;">TV</span></div>
+              <div id="heroSub" class="hero-sub">Radios égyptiennes (72FM + essais & à brancher), Radio Orient, Radio Soleil, Coran & imams, chaînes Égypte / France / Mecque & Médine.</div>
+              <div style="margin-top:12px;">
+                <button id="gpsBtn" class="btn">📡 GPS Auto</button>
+                <button id="refreshWeatherBtn" class="btn">↻ Actualiser</button>
+                <span id="weatherDetail" style="font-size:12px; color:#A7C4BA;">...</span>
+              </div>
+            </div>
+          </div>
+          <div class="hero-cell-right">
+            <div class="prayer-card">
+              <div id="prayerEyebrow" class="hero-eyebrow">PROCHAINE PRIÈRE</div>
+              <div id="nextPrayerName" class="prayer-name">...</div>
+              <div id="nextPrayerTime" class="prayer-time">--:--</div>
+              <div id="nextPrayerLeft" class="prayer-left">...</div>
+              <div id="prayerMini" class="prayer-mini"></div>
+            </div>
+          </div>
+        </div>
+
+        <h2 id="quickTitle" class="section-title">Accès rapide</h2>
+        <div id="homeQuickGrid" class="grid"></div>
+      </div>
+
+      <!-- CORAN & IMAMS -->
+      <div id="quran" class="section">
+        <h2 id="quranTitle" class="section-title">Coran dédié & Imams</h2>
+        <div id="quranGrid" class="grid"></div>
+      </div>
+
+      <!-- RADIOS -->
+      <div id="radios" class="section">
+        <h2 id="radiosTitle" class="section-title">Radios (Égypte • 72FM • Orient • Soleil)</h2>
+        <div id="radiosGrid" class="grid"></div>
+      </div>
+
+      <!-- CHAÎNES TV M3U -->
+      <div id="m3u" class="section">
+        <h2 id="m3uTitle" class="section-title">Chaînes TV (Égypte • France • Mecque & Médine)</h2>
+        <div class="sub-nav" id="m3uTabs">
+          <button class="sub-tab active" data-cat="eg">🇪🇬 Égypte</button>
+          <button class="sub-tab" data-cat="fr">🇫🇷 France</button>
+          <button class="sub-tab" data-cat="haramain">🕋 Mecque & Médine</button>
+          <button class="btn" id="filterHlsBtn" data-mode="all">Filtre : Tous</button>
+        </div>
+        <div id="m3uStatus" class="m3u-status">...</div>
+        <div id="m3uGrid" class="grid"></div>
+      </div>
+
+      <!-- RÉGLAGES -->
+      <div id="settings" class="section">
+        <h2 id="settingsTitle" class="section-title">Réglages</h2>
+        <div class="settings-row">
+          <div class="card settings-card">
+            <div id="langLabel" class="title">Langue</div>
+            <select id="langSelect">
+              <option value="fr" selected="selected">Français</option>
+              <option value="ar">العربية</option>
+            </select>
+          </div>
+          <div class="card settings-card">
+            <div id="themeLabel" class="title">Thème visuel</div>
+            <select id="themeSelect">
+              <option value="emerald" selected="selected">Émeraude & Or Royal</option>
+              <option value="dark">Sombre Cinéma</option>
+              <option value="light">Blanc Perle (Clair)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-row">
+          <div class="card settings-card">
+            <div class="title">GPS / Ville (Météo & Prières)</div>
+            <select id="citySelect">
+              <option value="gps">📡 GPS Automatique</option>
+              <option value="paris" selected="selected">Paris (48.8566, 2.3522)</option>
+              <option value="cairo">Le Caire (30.0444, 31.2357)</option>
+              <option value="alex">Alexandrie (31.2001, 29.9187)</option>
+              <option value="makkah">La Mecque (21.3891, 39.8579)</option>
+              <option value="madinah">Médine (24.5247, 39.5692)</option>
+            </select>
+          </div>
+          <div class="card settings-card">
+            <div class="title">Méthode & Décalage Prières (min)</div>
+            <select id="methodSelect">
+              <option value="5">Égypte (Egyptian General Authority)</option>
+              <option value="12" selected="selected">UOIF / Paris (12)</option>
+              <option value="4">Umm Al-Qura (Makkah)</option>
+              <option value="3">MWL</option>
+            </select>
+            <input id="prayerOffset" type="number" value="0" min="-60" max="60" placeholder="Décalage en minutes (ex: 2 ou -2)" />
+          </div>
+        </div>
+
+        <div class="settings-row">
+          <div class="card settings-card" style="width:97%;">
+            <div class="title">Ajouter un lien perso (Radio MP3/Icecast ou TV .m3u8)</div>
+            <input id="customTitle" type="text" placeholder="Nom (ex: Radio test)" />
+            <input id="customUrl" type="text" placeholder="URL https://..." />
+            <select id="customType">
+              <option value="audio">Radio (Audio)</option>
+              <option value="video">Chaîne TV (HLS / Vidéo)</option>
+            </select>
+            <button id="addCustomBtn" class="btn" style="margin-top:10px;">+ Ajouter à la liste</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE VIDÉO -->
+  <div id="videoModal">
+    <div class="video-header">
+      <div id="videoTitle">Chaîne TV</div>
+      <button id="closeVideoBtn" class="btn">✕ Fermer</button>
+    </div>
+    <video id="videoPlayer" controls="controls" autoplay="autoplay"></video>
+    <div id="videoDiag"></div>
+  </div>
+
+  <!-- BARRE AUDIO -->
+  <div class="bottom-bar">
+    <div class="player-info">
+      <div id="nowPlaying" class="now-playing">Aucune radio en cours</div>
+      <div id="playerStatus" class="player-status">Prêt</div>
+    </div>
+    <div class="player-controls">
+      <button id="toggleBtn" class="btn">▶ / ⏸</button>
+      <button id="stopBtn" class="btn">Arrêter</button>
+    </div>
+    <div class="audio-wrap">
+      <audio id="audioPlayer" preload="none" controls="controls" style="height:32px; width:100%;"></audio>
+    </div>
+  </div>
+
+  <script>
+    var i18n = {
+      fr: {
+        navHome: "Accueil", navQuran: "Coran", navRadios: "Radios", navM3u: "Chaînes", navSettings: "Réglages",
+        heroEyebrow: "BIENVENUE",
+        heroSub: "Radios égyptiennes (72FM + essais & à brancher), Radio Orient, Radio Soleil, Coran & imams, chaînes Égypte / France / Mecque & Médine.",
+        prayerEyebrow: "PROCHAINE PRIÈRE", quickTitle: "Accès rapide", quranTitle: "Coran dédié & Imams",
+        radiosTitle: "Radios (Égypte • 72FM • Orient • Soleil)", m3uTitle: "Chaînes TV (Égypte • France • Mecque & Médine)",
+        settingsTitle: "Réglages", langLabel: "Langue", themeLabel: "Thème visuel", stopLabel: "Arrêter", closeLabel: "✕ Fermer",
+        noRadio: "Aucune radio en cours", ready: "Prêt", dir: "ltr"
+      },
+      ar: {
+        navHome: "الرئيسية", navQuran: "القرآن", navRadios: "الإذاعات", navM3u: "القنوات", navSettings: "الإعدادات",
+        heroEyebrow: "مرحبا",
+        heroSub: "إذاعات مصر (72FM + تجريبية والتي تحتاج لرابط)، راديو أورينت، راديو سوليل، القرآن والقراء، وقنوات مصر وفرنسا ومكة والمدينة.",
+        prayerEyebrow: "الصلاة القادمة", quickTitle: "وصول سريع", quranTitle: "القرآن الكريم والقراء",
+        radiosTitle: "الإذاعات (مصر • 72FM • أورينت • سوليل)", m3uTitle: "القنوات (مصر • فرنسا • مكة والمدينة)",
+        settingsTitle: "الإعدادات", langLabel: "اللغة", themeLabel: "المظهر", stopLabel: "إيقاف", closeLabel: "✕ إغلاق",
+        noRadio: "لا توجد إذاعة قيد التشغيل", ready: "جاهز", dir: "rtl"
+      }
+    };
+
+    var cityPresets = {
+      paris:   { name: "Paris",      lat: 48.8566, lon: 2.3522 },
+      cairo:   { name: "Le Caire",   lat: 30.0444, lon: 31.2357 },
+      alex:    { name: "Alexandrie", lat: 31.2001, lon: 29.9187 },
+      makkah:  { name: "La Mecque",  lat: 21.3891, lon: 39.8579 },
+      madinah: { name: "Médine",     lat: 24.5247, lon: 39.5692 }
+    };
+
+    var currentLang = "fr";
+    var currentLoc = { name: "Paris", lat: 48.8566, lon: 2.3522, source: "preset" };
+    var currentMethod = "12";
+    var prayerOffsetMin = 0;
+
+    var quickHome = [
+      { icon: "🕌", title: "إذاعة القرآن الكريم - القاهرة", sub: "Égypte • Direct", url: "https://stream.radiojar.com/8s5u5tpdtwzuv" },
+      { icon: "📻", title: "Radio Orient", sub: "France • Direct", url: "https://stream.rcs.revma.com/7hnrkawf4p8uv.mp3" },
+      { icon: "☀️", title: "Radio Soleil", sub: "France • Direct", url: "https://radiosoleil.ice.infomaniak.ch/radiosoleil-128.mp3" },
+      { icon: "🇪🇬", title: "Radio 9090 FM", sub: "Égypte • 72FM", url: "https://9090streaming.mobtada.com/9090FMEGYPT" }
+    ];
+
+    var radiosList = [
+      { icon: "🕌", title: "إذاعة القرآن الكريم - القاهرة", sub: "Égypte • Direct", url: "https://stream.radiojar.com/8s5u5tpdtwzuv" },
+      { icon: "📻", title: "Radio Orient", sub: "France • Direct", url: "https://stream.rcs.revma.com/7hnrkawf4p8uv.mp3" },
+      { icon: "☀️", title: "Radio Soleil", sub: "France • Direct", url: "https://radiosoleil.ice.infomaniak.ch/radiosoleil-128.mp3" },
+      { icon: "🇪🇬", title: "إذاعة الشرق الأوسط", sub: "Égypte • À brancher", url: "" },
+      { icon: "🇪🇬", title: "إذاعة الشباب والرياضة", sub: "Égypte • À brancher", url: "" },
+      { icon: "🇪🇬", title: "صوت العرب", sub: "Égypte • À brancher", url: "" },
+      { icon: "🇪🇬", title: "إذاعة القاهرة الكبرى", sub: "Égypte • À brancher", url: "" },
+      { icon: "🇪🇬", title: "البرنامج العام", sub: "Égypte • À brancher", url: "" },
+      { icon: "🇪🇬", title: "إذاعة الأغاني المصرية", sub: "Égypte • À brancher", url: "" },
+      { icon: "🇪🇬", title: "إذاعة الكبار", sub: "Égypte • À brancher", url: "" },
+      { icon: "🇪🇬", title: "إذاعة الإسكندرية", sub: "Égypte • Régional", url: "" },
+      { icon: "🇪🇬", title: "إذاعة وسط الدلتا", sub: "Égypte • Régional", url: "" },
+      { icon: "🇪🇬", title: "إذاعة شمال الصعيد", sub: "Égypte • Régional", url: "" },
+      { icon: "🇪🇬", title: "إذاعة جنوب الصعيد", sub: "Égypte • Régional", url: "" },
+      { icon: "🇪🇬", title: "إذاعة القناة", sub: "Égypte • Régional", url: "" },
+      { icon: "🇪🇬", title: "ميجا FM", sub: "Égypte • À brancher", url: "" },
+      { icon: "🇪🇬", title: "نغم FM", sub: "Égypte • À brancher", url: "" },
+      { icon: "🇪🇬", title: "راديو هيتس", sub: "Égypte • À brancher", url: "" },
+      { icon: "🇪🇬", title: "إنرجي مصر", sub: "Égypte • À brancher", url: "" },
+
+      /* Entrées issues de ta playlist 72FM / Radio Browser (dédupliquées) */
+      { icon: "🇪🇬", title: "Radio 9090 90.9", sub: "72FM • HTTPS", url: "https://9090streaming.mobtada.com/9090FMEGYPT" },
+      { icon: "🇪🇬", title: "Radio Masrawy - مصراوي", sub: "72FM • MP3", url: "https://9090streaming.mobtada.com/9090FMEGYPT?type=.mp3%2F%3Bstream.mp3" },
+      { icon: "🇪🇬", title: "Amr Diab Radio", sub: "72FM • Zeno", url: "https://stream-40.zeno.fm/xa4yhh4k838uv?zs=gojgaFRaRrK1wgGIwdv6xA" },
+      { icon: "🇪🇬", title: "Diab FM", sub: "72FM • Zeno", url: "https://stream-34.zeno.fm/rf64mx02qa0uv?zs=-xjlLLwRS8uKrffFxK4vLA" },
+      { icon: "🇪🇬", title: "87.8 Mix FM", sub: "72FM • Zeno", url: "https://stream-29.zeno.fm/na3vpvn10qruv" },
+      { icon: "🇪🇬", title: "Radio Hits 88.2 Cairo", sub: "72FM • Cairo", url: "https://radiohits882.radioca.st/;" },
+      { icon: "🇪🇬", title: "90s FM", sub: "72FM • HTTPS", url: "https://eu1.fastcast4u.com/proxy/prontofm?mp=/1" },
+      { icon: "🇪🇬", title: "Arab Mix FM", sub: "72FM • Zeno", url: "https://stream.zeno.fm/na3vpvn10qruv" },
+      { icon: "🇪🇬", title: "Arab Mix 256", sub: "72FM • Zeno", url: "https://stream.zeno.fm/wvqgc9kb1d0uv" },
+      { icon: "🇪🇬", title: "Arab Mix Drama", sub: "72FM • ACC", url: "https://stream.zeno.fm/egynebf171zuv.acc" },
+      { icon: "🇪🇬", title: "Arab Mix Drama 256", sub: "72FM • Zeno", url: "https://stream.zeno.fm/opiql9xeo7etv" },
+      { icon: "🇪🇬", title: "On Sport FM", sub: "72FM • Sport", url: "https://carina.streamerr.co:2020/stream/OnSportFM" },
+      { icon: "🇪🇬", title: "Nogoum FM", sub: "72FM • Zeno", url: "https://stream-159.zeno.fm/qb1zvsykm98uv?zt=eyJhbGciOiJIUzI1NiJ9.eyJzdHJlYW0iOiJxYjF6dnN5a205OHV2IiwiaG9zdCI6InN0cmVhbS0xNTkuemVuby5mbSIsInJ0dGwiOjUsImp0aSI6Ild2WTItbVhJU2Z5VlBEOHc3a2J1X0EiLCJpYXQiOjE3NzA5ODcyOTUsImV4cCI6MTc3MDk4NzM1NX0.ob8jdjoAgAzIcrxMk5b127wgaxpnJHEASSChnE5v5ro" },
+      { icon: "🇪🇬", title: "Nogoum Cairo FM", sub: "72FM • Zeno", url: "https://stream.zeno.fm/z803g250uchvv" },
+      { icon: "🇪🇬", title: "Nogoum FM Mix", sub: "72FM • Zeno", url: "https://stream.zeno.fm/0ms1g2tgr18uv" },
+      { icon: "🇪🇬", title: "Nogoum Mix 320", sub: "72FM • Zeno", url: "https://stream.zeno.fm/cqd6hz68m98uv" },
+      { icon: "🇪🇬", title: "Nogoum Mix 256", sub: "72FM • Zeno", url: "https://stream.zeno.fm/qb1zvsykm98uv" },
+      { icon: "🇪🇬", title: "Elissa FM", sub: "72FM • Zeno", url: "https://stream.zeno.fm/v7n499m8ckhvv" },
+      { icon: "🇪🇬", title: "S_O_L_L_Y", sub: "72FM • Zeno", url: "https://stream.zeno.fm/juwfhuodjgmuv" },
+      { icon: "🇪🇬", title: "Solly", sub: "72FM • Zeno", url: "https://stream.zeno.fm/vo4dh4tlesivv" },
+      { icon: "🇪🇬", title: "IVIeshal", sub: "72FM • Zeno", url: "https://stream.zeno.fm/smdswgy1rbmtv" },
+      { icon: "🇪🇬", title: "OM Kalthom", sub: "72FM • Zeno", url: "https://stream.zeno.fm/zsgrfxg71s8uv" },
+      { icon: "🇪🇬", title: "Aravic rao", sub: "72FM • Zeno", url: "https://stream.zeno.fm/frvxg7wgeq8uv" },
+      { icon: "🇪🇬", title: "راديو وياك | Radiowayak", sub: "72FM • MP3", url: "https://work.radiowayak.org/listen/live/live.mp3" },
+      { icon: "🇪🇬", title: "Rebel Radio Online", sub: "72FM • MP3", url: "https://azuracast-nuremberg.myautodj.com/listen/station_660_1777579648/radio.mp3" },
+      { icon: "🇪🇬", title: "tabeb radio | راديو طبيب", sub: "72FM • Zeno", url: "https://stream.zeno.fm/z6exeh5qc0hvv" },
+      { icon: "🇪🇬", title: "Radio Sotak", sub: "72FM • 128k", url: "https://radio.radiosotak.com/sotak_128" },
+      { icon: "🇪🇬", title: "Gowaya Radio | راديو جوّايا", sub: "72FM • MP3", url: "https://radio.gowayaband.com/live.mp3" },
+      { icon: "🇪🇬", title: "Hawaha Betary", sub: "72FM • MP3", url: "https://s44.myradiostream.com/9204/listen.mp3" },
+      { icon: "🇪🇬", title: "Antenna Web Il Cairo", sub: "72FM • Redirect", url: "https://tinyurl.com/AntennaWebIlCairo" },
+      { icon: "🇪🇬", title: "Radio Al Jazeera English", sub: "72FM • HLS", url: "https://live-hls-audio-web-aje.getaj.net/VOICE-AJE/index.m3u8" },
+
+      /* Flux HTTP / ports (peuvent échouer en HTTPS / mixed-content) */
+      { icon: "⚠️", title: "Tes3enat FM (HTTP)", sub: "72FM • HTTP port", url: "http://178.33.135.244:20095/;?DIST=TuneIn&TGT=TuneIn&maxServers=2" },
+      { icon: "⚠️", title: "El Gouna Radio (HTTP)", sub: "72FM • :8000", url: "http://82.201.132.237:8000/;stream.mp3" },
+      { icon: "⚠️", title: "Corleone Radio (HTTP)", sub: "72FM • :8000", url: "http://198.244.189.86:8000/listen/corleone" },
+      { icon: "⚠️", title: "Q1 (HTTP)", sub: "72FM • :8095", url: "http://104.7.66.64:8095/" }
+    ];
+
+    var quranList = [
+      { icon: "🕌", title: "إذاعة القرآن الكريم - القاهرة", sub: "Égypte • Direct", url: "https://stream.radiojar.com/8s5u5tpdtwzuv" },
+      { icon: "🎙️", title: "Mohamed Siddiq Al-Minshawi", sub: "Murattal", url: "https://backup.qurango.net/radio/mohammed_siddiq_alminshawi" },
+      { icon: "🎙️", title: "Abdul Basit Abdus Samad", sub: "Mujawwad", url: "https://backup.qurango.net/radio/abdulbasit_abdulsamad_mojawwad" },
+      { icon: "🎙️", title: "Mahmoud Khalil Al-Husary", sub: "Murattal", url: "https://backup.qurango.net/radio/mahmoud_khalil_alhussary" },
+      { icon: "🎙️", title: "Mustafa Ismail", sub: "Égypte", url: "https://qurango.net/radio/mustafa_ismail" },
+      { icon: "🎙️", title: "Mohamed Refat", sub: "Égypte", url: "https://backup.qurango.net/radio/mohammed_refat" },
+      { icon: "🎙️", title: "Mishary Rashid Alafasy", sub: "72FM • Qurango", url: "https://qurango.net/radio/mishary_alafasi" },
+      { icon: "🎙️", title: "Maher Al Muaiqly", sub: "Coran complet", url: "https://backup.qurango.net/radio/maher" },
+      { icon: "🎙️", title: "Yasser Al Dosari", sub: "72FM • Qurango", url: "https://qurango.net/radio/yasser_aldosari" },
+      { icon: "🎙️", title: "Abdulrasheed Soufi", sub: "72FM • MP3", url: "https://qurango.net/radio/abdulrasheed_soufi_assosi.mp3" },
+      { icon: "🎙️", title: "Saad Al Ghamdi", sub: "Coran complet", url: "https://backup.qurango.net/radio/s_gmd" },
+      { icon: "🎙️", title: "Nasser Al Qatami", sub: "Coran complet", url: "https://backup.qurango.net/radio/nasser_alqatami" },
+      { icon: "🎙️", title: "Abu Bakr Al Shatri", sub: "Coran complet", url: "https://backup.qurango.net/radio/shatri" },
+      { icon: "🎙️", title: "OmniRadio - Abdulbasit", sub: "72FM • Omni", url: "https://radio.xecod.com/station/abdulbasit" },
+      { icon: "🎙️", title: "OmniRadio - Al-Minshawi", sub: "72FM • Omni", url: "https://radio.xecod.com/station/alminshawi" },
+      { icon: "🎙️", title: "OmniRadio - Al-Afasy", sub: "72FM • Omni", url: "https://radio.xecod.com/station/alafasi" },
+      { icon: "🎙️", title: "OmniRadio - Abu Bakr Al-Shatri", sub: "72FM • Omni", url: "https://radio.xecod.com/station/abubakr-shatri" },
+      { icon: "🎙️", title: "OmniRadio - Salah Bukhatir", sub: "72FM • Omni", url: "https://radio.xecod.com/station/salah-bukhatir" },
+      { icon: "🎙️", title: "OmniRadio - Adel Rayan", sub: "72FM • Omni", url: "https://radio.xecod.com/station/AdelRayan" },
+      { icon: "🎙️", title: "OmniRadio - Ruqyah Shariah", sub: "72FM • Omni", url: "https://radio.xecod.com/station/roqya" },
+      { icon: "🎙️", title: "OmniRadio - Al-Banna", sub: "72FM • Omni", url: "https://radio.xecod.com/station/albanna" },
+      { icon: "🎙️", title: "OmniRadio - Quran Cairo", sub: "72FM • Omni", url: "https://radio.xecod.com/station/quran-cairo" },
+      { icon: "🎙️", title: "OmniRadio - Al-Hussary", sub: "72FM • Omni", url: "https://radio.xecod.com/station/alhussary" },
+      { icon: "🎙️", title: "OmniRadio - Ammar Al-Mulla", sub: "72FM • Omni", url: "https://radio.xecod.com/station/ammar-almulla" },
+      { icon: "🎙️", title: "OmniRadio - Ahmad Tamim", sub: "72FM • Omni", url: "https://radio.xecod.com/station/ahmad-tamim" },
+      { icon: "🎙️", title: "OmniRadio - Bandar Balila", sub: "72FM • Omni", url: "https://radio.xecod.com/station/bandar-balila" },
+      { icon: "🎙️", title: "OmniRadio - Khalid Abu Shadi", sub: "72FM • Omni", url: "https://radio.xecod.com/station/khaledabushady" },
+      { icon: "🎙️", title: "OmniRadio - Majid Farouk", sub: "72FM • Omni", url: "https://radio.xecod.com/station/majid-farouk" },
+      { icon: "🎙️", title: "OmniRadio - Islamic Library", sub: "72FM • Omni", url: "https://radio.xecod.com/station/local-library" }
+    ];
+
+    var m3uUrls = {
+      eg: "https://iptv-org.github.io/iptv/countries/eg.m3u",
+      fr: "https://iptv-org.github.io/iptv/countries/fr.m3u",
+      haramain: "https://iptv-org.github.io/iptv/countries/sa.m3u"
+    };
+
+    var audio = document.getElementById("audioPlayer");
+    var nowPlaying = document.getElementById("nowPlaying");
+    var playerStatus = document.getElementById("playerStatus");
+    var m3uStatus = document.getElementById("m3uStatus");
+    var currentCard = null;
+    var audioTimer = null;
+    var hls = null;
+    var videoTimer = null;
+    var videoModal = document.getElementById("videoModal");
+    var videoPlayer = document.getElementById("videoPlayer");
+    var videoTitle = document.getElementById("videoTitle");
+    var videoDiag = document.getElementById("videoDiag");
+    var currentM3uCat = "eg";
+    var rawM3uCache = {};
+    var hlsOnlyFilter = false;
+
+    function clearTimer(t) { if (t) { clearTimeout(t); } return null; }
+
+    function mediaErrText(err) {
+      if (!err) { return "Erreur inconnue"; }
+      if (err.code === 1) { return "Lecture annulée"; }
+      if (err.code === 2) { return "Erreur réseau / CORS"; }
+      if (err.code === 3) { return "Décodage impossible"; }
+      if (err.code === 4) { return "Flux non supporté / mort"; }
+      return "Code " + err.code;
+    }
+
+    audio.addEventListener("playing", function () {
+      audioTimer = clearTimer(audioTimer);
+      playerStatus.innerHTML = "● LIVE";
+      if (currentCard) { currentCard.className = "card playing"; }
+    });
+    audio.addEventListener("waiting", function () { playerStatus.innerHTML = "⏳ Connexion..."; });
+    audio.addEventListener("pause", function () { if (audio.src) { playerStatus.innerHTML = "⏸ En pause"; } });
+    audio.addEventListener("error", function () {
+      audioTimer = clearTimer(audioTimer);
+      var msg = mediaErrText(audio.error);
+      playerStatus.innerHTML = "⚠️ " + msg;
+      if (currentCard) {
+        currentCard.className = "card failed";
+        var subEl = currentCard.getElementsByClassName("sub")[0];
+        if (subEl && subEl.innerHTML.indexOf("⚠️") === -1) { subEl.innerHTML += " • ⚠️ " + msg; }
+      }
+    });
+
+    function playStream(title, url, cardEl) {
+      audioTimer = clearTimer(audioTimer);
+      if (!url) {
+        nowPlaying.innerHTML = title;
+        playerStatus.innerHTML = "URL à renseigner dans Réglages";
+        if (cardEl) { cardEl.className = "card failed"; }
+        return;
+      }
+      if (currentCard && currentCard.className.indexOf("failed") === -1) { currentCard.className = "card"; }
+      currentCard = cardEl;
+      if (currentCard) { currentCard.className = "card playing"; }
+      nowPlaying.innerHTML = "▶ " + title;
+      playerStatus.innerHTML = "⏳ Chargement...";
+      audio.src = url;
+      audio.load();
+      try {
+        var p = audio.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(function () { playerStatus.innerHTML = "⚠️ Lecture bloquée / flux KO"; });
+        }
+      } catch (e) {}
+      audioTimer = setTimeout(function () {
+        if (audio.readyState < 2) {
+          playerStatus.innerHTML = "⚠️ Timeout (flux lent ou mort)";
+          if (currentCard) { currentCard.className = "card failed"; }
+        }
+      }, 9000);
+    }
+
+    function playVideo(title, url, cardEl) {
+      videoTimer = clearTimer(videoTimer);
+      try { audio.pause(); } catch (e) {}
+      if (hls) { hls.destroy(); hls = null; }
+      videoTitle.innerHTML = title;
+      videoDiag.innerHTML = "⏳ Chargement du flux...";
+      videoModal.style.display = "block";
+
+      var markFail = function (reason) {
+        videoDiag.innerHTML = "⚠️ " + reason;
+        if (cardEl) { cardEl.className = "card failed"; }
+      };
+
+      if (typeof Hls !== "undefined" && Hls.isSupported() && url.indexOf(".m3u8") !== -1) {
+        hls = new Hls({ maxBufferLength: 15 });
+        hls.loadSource(url);
+        hls.attachMedia(videoPlayer);
+        hls.on(Hls.Events.MANIFEST_PARSED, function () {
+          videoTimer = clearTimer(videoTimer);
+          videoDiag.innerHTML = "● Direct HLS";
+          try { videoPlayer.play(); } catch (e) {}
+        });
+        hls.on(Hls.Events.ERROR, function (ev, data) {
+          if (data && data.fatal) {
+            videoTimer = clearTimer(videoTimer);
+            markFail("HLS fatal (" + (data.details || data.type) + ")");
+          }
+        });
+      } else {
+        videoPlayer.src = url;
+        try { videoPlayer.play(); } catch (e) {}
+      }
+
+      videoTimer = setTimeout(function () {
+        if (videoPlayer.readyState < 2) {
+          markFail("Timeout / géoblocage / flux indisponible");
+        }
+      }, 10000);
+    }
+
+    videoPlayer.addEventListener("playing", function () {
+      videoTimer = clearTimer(videoTimer);
+      videoDiag.innerHTML = "● Lecture active";
+    });
+    videoPlayer.addEventListener("error", function () {
+      videoTimer = clearTimer(videoTimer);
+      videoDiag.innerHTML = "⚠️ " + mediaErrText(videoPlayer.error);
+    });
+
+    function closeVideo() {
+      videoTimer = clearTimer(videoTimer);
+      try { videoPlayer.pause(); } catch (e) {}
+      videoPlayer.removeAttribute("src");
+      videoPlayer.load();
+      if (hls) { hls.destroy(); hls = null; }
+      videoDiag.innerHTML = "";
+      videoModal.style.display = "none";
+    }
+
+    document.getElementById("closeVideoBtn").onclick = closeVideo;
+    document.getElementById("toggleBtn").onclick = function () {
+      if (!audio.src) { return; }
+      if (audio.paused) { try { audio.play(); } catch (e) {} } else { audio.pause(); }
+    };
+    document.getElementById("stopBtn").onclick = function () {
+      audioTimer = clearTimer(audioTimer);
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      nowPlaying.innerHTML = i18n[currentLang].noRadio;
+      playerStatus.innerHTML = i18n[currentLang].ready;
+      if (currentCard) { currentCard.className = "card"; currentCard = null; }
+    };
+
+    function fillGrid(id, items, mode) {
+      var grid = document.getElementById(id);
+      grid.innerHTML = "";
+      for (var i = 0; i < items.length; i++) {
+        (function (item) {
+          var btn = document.createElement("button");
+          btn.className = "card";
+          btn.innerHTML = "<div class='icon'>" + (item.icon || "📺") + "</div>" +
+                          "<div class='title'>" + item.title + "</div>" +
+                          "<div class='sub'>" + (item.sub || "") + "</div>";
+          btn.onclick = function () {
+            if (mode === "video") { playVideo(item.title, item.url, btn); }
+            else { playStream(item.title, item.url, btn); }
+          };
+          grid.appendChild(btn);
+        })(items[i]);
+      }
+    }
+
+    function loadCustomItems() {
+      try {
+        var raw = localStorage.getItem("matv_custom_items");
+        if (!raw) { return; }
+        var list = JSON.parse(raw);
+        for (var i = 0; i < list.length; i++) {
+          var it = list[i];
+          if (it.type === "video") {
+            if (!rawM3uCache.custom) { rawM3uCache.custom = []; }
+            rawM3uCache.custom.push({ icon: "➕", title: it.title, sub: "Perso • HLS", url: it.url });
+          } else {
+            radiosList.unshift({ icon: "➕", title: it.title, sub: "Perso • Audio", url: it.url });
+          }
+        }
+      } catch (e) {}
+    }
+
+    loadCustomItems();
+    fillGrid("homeQuickGrid", quickHome, "audio");
+    fillGrid("quranGrid", quranList, "audio");
+    fillGrid("radiosGrid", radiosList, "audio");
+
+    document.getElementById("addCustomBtn").onclick = function () {
+      var title = (document.getElementById("customTitle").value || "").replace(/^\s+|\s+$/g, "");
+      var url = (document.getElementById("customUrl").value || "").replace(/^\s+|\s+$/g, "");
+      var type = document.getElementById("customType").value;
+      if (!url) { return; }
+      if (!title) { title = "Lien perso"; }
+      var item = { title: title, url: url, type: type };
+      try {
+        var raw = localStorage.getItem("matv_custom_items");
+        var list = raw ? JSON.parse(raw) : [];
+        list.push(item);
+        localStorage.setItem("matv_custom_items", JSON.stringify(list));
+      } catch (e) {}
+      if (type === "video") {
+        if (!rawM3uCache[currentM3uCat]) { rawM3uCache[currentM3uCat] = []; }
+        rawM3uCache[currentM3uCat].unshift({ icon: "➕", title: title, sub: "Perso • HLS", url: url });
+        renderM3uList(currentM3uCat);
+      } else {
+        radiosList.unshift({ icon: "➕", title: title, sub: "Perso • Audio", url: url });
+        fillGrid("radiosGrid", radiosList, "audio");
+      }
+      document.getElementById("customTitle").value = "";
+      document.getElementById("customUrl").value = "";
+    };
+
+    function xhrGet(url, onOk, onErr) {
+      var xhr = new XMLHttpRequest();
+      xhr.open("GET", url, true);
+      xhr.timeout = 10000;
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4) {
+          if (xhr.status >= 200 && xhr.status < 300) { onOk(xhr.responseText); }
+          else if (onErr) { onErr("HTTP " + xhr.status); }
+        }
+      };
+      xhr.ontimeout = function () { if (onErr) { onErr("Timeout"); } };
+      xhr.onerror = function () { if (onErr) { onErr("Réseau/CORS"); } };
+      xhr.send();
+    }
+
+    function isHaramainChannel(line) {
+      var s = line.toLowerCase();
+      return s.indexOf("quran") !== -1 || s.indexOf("makkah") !== -1 || s.indexOf("mecca") !== -1 ||
+             s.indexOf("madinah") !== -1 || s.indexOf("sunnah") !== -1 ||
+             line.indexOf("القرآن") !== -1 || line.indexOf("السنة") !== -1 || line.indexOf("مكة") !== -1;
+    }
+
+    function renderM3uList(cat) {
+      var list = rawM3uCache[cat] || [];
+      var filtered = [];
+      for (var i = 0; i < list.length; i++) {
+        var item = list[i];
+        if (hlsOnlyFilter && item.url.indexOf(".m3u8") === -1) { continue; }
+        filtered.push(item);
+      }
+      fillGrid("m3uGrid", filtered, "video");
+      m3uStatus.innerHTML = cat.toUpperCase() + " : " + filtered.length + " / " + list.length + (hlsOnlyFilter ? " (HLS uniquement)" : "");
+    }
+
+    function loadM3u(cat) {
+      currentM3uCat = cat;
+      if (rawM3uCache[cat]) { renderM3uList(cat); return; }
+      m3uStatus.innerHTML = "⏳ Chargement " + cat.toUpperCase() + "...";
+      document.getElementById("m3uGrid").innerHTML = "";
+      xhrGet(m3uUrls[cat], function (text) {
+        var lines = text.split(/\r?\n/);
+        var list = [];
+        var name = "";
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].replace(/^\s+|\s+$/g, "");
+          if (line.indexOf("#EXTINF") === 0) {
+            var comma = line.lastIndexOf(",");
+            name = comma >= 0 ? line.slice(comma + 1) : "TV";
+          } else if (line && line.indexOf("#") !== 0) {
+            if (cat !== "haramain" || isHaramainChannel(name + " " + line)) {
+              var isHls = line.indexOf(".m3u8") !== -1;
+              list.push({
+                icon: cat === "haramain" ? "🕋" : "📺",
+                title: name || "TV",
+                sub: cat.toUpperCase() + (isHls ? " • HLS" : " • Flux"),
+                url: line
+              });
+            }
+            name = "";
+          }
+        }
+        rawM3uCache[cat] = list;
+        renderM3uList(cat);
+      }, function (err) {
+        m3uStatus.innerHTML = "⚠️ Erreur M3U (" + cat.toUpperCase() + ") : " + err;
+      });
+    }
+
+    document.getElementById("filterHlsBtn").onclick = function () {
+      hlsOnlyFilter = !hlsOnlyFilter;
+      this.innerHTML = hlsOnlyFilter ? "Filtre : HLS only" : "Filtre : Tous";
+      renderM3uList(currentM3uCat);
+    };
+
+    var m3uBtns = document.getElementById("m3uTabs").getElementsByTagName("button");
+    for (var i = 0; i < m3uBtns.length; i++) {
+      (function (btn) {
+        var cat = btn.getAttribute("data-cat");
+        if (!cat) { return; }
+        btn.onclick = function () {
+          for (var j = 0; j < m3uBtns.length; j++) {
+            if (m3uBtns[j].getAttribute("data-cat")) { m3uBtns[j].className = "sub-tab"; }
+          }
+          btn.className = "sub-tab active";
+          loadM3u(cat);
+        };
+      })(m3uBtns[i]);
+    }
+
+    var navBtns = document.getElementsByClassName("nav-btn");
+    var sections = document.getElementsByClassName("section");
+    for (var n = 0; n < navBtns.length; n++) {
+      (function (btn) {
+        btn.onclick = function () {
+          for (var j = 0; j < navBtns.length; j++) { navBtns[j].className = "nav-btn"; }
+          for (var k = 0; k < sections.length; k++) { sections[k].className = "section"; }
+          btn.className = "nav-btn active";
+          var targetId = btn.getAttribute("data-tab");
+          document.getElementById(targetId).className = "section active";
+          if (targetId === "m3u" && !rawM3uCache[currentM3uCat]) {
+            loadM3u(currentM3uCat);
+          }
+        };
+      })(navBtns[n]);
+    }
+
+    function applyLang(lang) {
+      currentLang = lang;
+      var d = i18n[lang] || i18n.fr;
+      document.documentElement.setAttribute("lang", lang);
+      document.documentElement.setAttribute("dir", d.dir);
+      var ids = ["navHome","navQuran","navRadios","navM3u","navSettings","heroEyebrow","heroSub","prayerEyebrow","quickTitle","quranTitle","radiosTitle","m3uTitle","settingsTitle","langLabel","themeLabel"];
+      for (var i = 0; i < ids.length; i++) {
+        var el = document.getElementById(ids[i]);
+        if (el && d[ids[i]]) { el.innerHTML = d[ids[i]]; }
+      }
+      document.getElementById("stopBtn").innerHTML = d.stopLabel;
+      document.getElementById("closeVideoBtn").innerHTML = d.closeLabel;
+      if (!audio.src) { nowPlaying.innerHTML = d.noRadio; playerStatus.innerHTML = d.ready; }
+    }
+
+    document.getElementById("langSelect").onchange = function () { applyLang(this.value); };
+    document.getElementById("themeSelect").onchange = function () { document.body.className = "theme-" + this.value; };
+
+    var tempStr = "--°C";
+    var prayerTimings = null;
+
+    function pad2(num) { return num < 10 ? "0" + num : "" + num; }
+    function cleanTime(t) { return (t || "").replace(/\s*\(.*\)/, "").slice(0, 5); }
+    function shiftTime(t, offsetMin) {
+      var c = cleanTime(t);
+      var parts = c.split(":");
+      if (parts.length < 2) { return c; }
+      var total = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10) + offsetMin;
+      total = ((total % 1440) + 1440) % 1440;
+      return pad2(Math.floor(total / 60)) + ":" + pad2(total % 60);
+    }
+
+    function updateClockAndPrayer() {
+      var now = new Date();
+      document.getElementById("clock").innerHTML = pad2(now.getHours()) + ":" + pad2(now.getMinutes());
+      document.getElementById("todayDate").innerHTML = now.getDate() + "/" + pad2(now.getMonth() + 1) + "/" + now.getFullYear();
+      document.getElementById("cityLabel").innerHTML = currentLoc.name + " • " + tempStr;
+
+      if (prayerTimings) {
+        var order = [
+          { k: "Fajr", ar: "الفجر" }, { k: "Dhuhr", ar: "الظهر" },
+          { k: "Asr", ar: "العصر" }, { k: "Maghrib", ar: "المغرب" }, { k: "Isha", ar: "العشاء" }
+        ];
+        var nowMin = now.getHours() * 60 + now.getMinutes();
+        var next = null;
+        var miniHtml = "";
+        for (var i = 0; i < order.length; i++) {
+          var p = order[i];
+          var adj = shiftTime(prayerTimings[p.k], prayerOffsetMin);
+          miniHtml += "<span>" + p.k + " " + adj + "</span>";
+          var parts = adj.split(":");
+          var pm = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+          if (!next && pm > nowMin) { next = { k: p.k, ar: p.ar, time: adj, diff: pm - nowMin }; }
+        }
+        if (!next) {
+          var fAdj = shiftTime(prayerTimings.Fajr, prayerOffsetMin);
+          var fp = fAdj.split(":");
+          next = { k: "Fajr", ar: "الفجر", time: fAdj, diff: 1440 - nowMin + parseInt(fp[0], 10) * 60 + parseInt(fp[1], 10) };
+        }
+        document.getElementById("prayerMini").innerHTML = miniHtml;
+        document.getElementById("nextPrayerName").innerHTML = next.k + " · " + next.ar;
+        document.getElementById("nextPrayerTime").innerHTML = next.time;
+        document.getElementById("nextPrayerLeft").innerHTML = Math.floor(next.diff / 60) + "h " + pad2(next.diff % 60) + "m";
+      }
+    }
+
+    function fetchWeatherAndPrayers() {
+      var detailEl = document.getElementById("weatherDetail");
+      detailEl.innerHTML = " • ⏳ Météo...";
+
+      var wUrl = "https://api.open-meteo.com/v1/forecast?latitude=" + currentLoc.lat + "&longitude=" + currentLoc.lon + "¤t=temperature_2m,wind_speed_10m&timezone=auto";
+      xhrGet(wUrl, function (txt) {
+        try {
+          var w = JSON.parse(txt);
+          tempStr = Math.round(w.current.temperature_2m) + "°C";
+          detailEl.innerHTML = " • Vent " + Math.round(w.current.wind_speed_10m) + " km/h • " + currentLoc.lat.toFixed(2) + "," + currentLoc.lon.toFixed(2);
+          updateClockAndPrayer();
+        } catch (e) {
+          detailEl.innerHTML = " • ⚠️ Erreur JSON météo";
+        }
+      }, function (err) {
+        detailEl.innerHTML = " • ⚠️ Météo (" + err + ")";
+      });
+
+      var now = new Date();
+      var ts = Math.floor(now.getTime() / 1000);
+      var pUrl = "https://api.aladhan.com/v1/timings/" + ts + "?latitude=" + currentLoc.lat + "&longitude=" + currentLoc.lon + "&method=" + currentMethod;
+      xhrGet(pUrl, function (txt) {
+        try {
+          var p = JSON.parse(txt);
+          if (p && p.data && p.data.timings) {
+            prayerTimings = p.data.timings;
+            updateClockAndPrayer();
+          }
+        } catch (e) {
+          document.getElementById("nextPrayerLeft").innerHTML = "⚠️ Erreur JSON prières";
+        }
+      }, function (err) {
+        document.getElementById("nextPrayerLeft").innerHTML = "⚠️ Prières (" + err + ")";
+      });
+    }
+
+    function requestGPS() {
+      if (!navigator.geolocation) {
+        document.getElementById("weatherDetail").innerHTML = " • GPS indisponible";
+        return;
+      }
+      document.getElementById("weatherDetail").innerHTML = " • GPS...";
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        currentLoc = { name: "GPS", lat: pos.coords.latitude, lon: pos.coords.longitude, source: "gps" };
+        fetchWeatherAndPrayers();
+      }, function () {
+        document.getElementById("weatherDetail").innerHTML = " • GPS refusé (ville manuelle)";
+      }, { timeout: 8000 });
+    }
+
+    document.getElementById("gpsBtn").onclick = requestGPS;
+    document.getElementById("refreshWeatherBtn").onclick = fetchWeatherAndPrayers;
+    document.getElementById("citySelect").onchange = function () {
+      if (this.value === "gps") { requestGPS(); }
+      else {
+        var preset = cityPresets[this.value] || cityPresets.paris;
+        currentLoc = { name: preset.name, lat: preset.lat, lon: preset.lon, source: "preset" };
+        fetchWeatherAndPrayers();
+      }
+    };
+    document.getElementById("methodSelect").onchange = function () {
+      currentMethod = this.value;
+      fetchWeatherAndPrayers();
+    };
+    document.getElementById("prayerOffset").onchange = function () {
+      prayerOffsetMin = parseInt(this.value, 10) || 0;
+      updateClockAndPrayer();
+    };
+
+    updateClockAndPrayer();
+    fetchWeatherAndPrayers();
+    setInterval(updateClockAndPrayer, 10000);
+    setInterval(fetchWeatherAndPrayers, 900000);
+  </script>
+</body>
+</html>
