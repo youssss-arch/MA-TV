@@ -21,11 +21,9 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Create minimal Android WebView TV wrapper
+      - name: Create Android WebView TV wrapper
         run: |
+          set -e
           mkdir -p android-app/app/src/main/assets
           mkdir -p android-app/app/src/main/java/com/matv/launcher
           cp index.html android-app/app/src/main/assets/index.html
@@ -159,9 +157,34 @@ jobs:
           }
           EOF
 
-      - name: Build debug APK
+      - name: Install Android SDK (cmdline-tools)
+        env:
+          ANDROID_HOME: /opt/android-sdk
+        run: |
+          set -e
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdtools.zip
+          unzip -q /tmp/cmdtools.zip -d "$ANDROID_HOME/cmdline-tools"
+          mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses >/dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" \
+            "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Generate Gradle wrapper & build APK
         working-directory: android-app
-        run: gradle assembleDebug --no-daemon
+        env:
+          ANDROID_HOME: /opt/android-sdk
+        run: |
+          set -e
+          echo "sdk.dir=/opt/android-sdk" > local.properties
+          if [ ! -x "./gradlew" ]; then
+            gradle wrapper --gradle-version 8.7 --no-daemon || true
+          fi
+          if [ -x "./gradlew" ]; then
+            ./gradlew assembleDebug --no-daemon --stacktrace
+          else
+            gradle assembleDebug --no-daemon --stacktrace
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
