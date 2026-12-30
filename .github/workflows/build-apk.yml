@@ -29,6 +29,20 @@ jobs:
           cp index.html android-app/app/src/main/assets/index.html
 
           cat << 'EOF' > android-app/settings.gradle
+          pluginManagement {
+            repositories {
+              google()
+              mavenCentral()
+              gradlePluginPortal()
+            }
+          }
+          dependencyResolutionManagement {
+            repositoriesMode.set(RepositoriesMode.PREFER_PROJECT)
+            repositories {
+              google()
+              mavenCentral()
+            }
+          }
           rootProject.name = 'MA-TV'
           include ':app'
           EOF
